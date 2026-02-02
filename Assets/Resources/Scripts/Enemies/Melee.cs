@@ -5,11 +5,8 @@ namespace Failteroids
     public class Melee : Enemy
     {
         public float Radius { get; private set; }
+        public MeleeWeapon Weapon;
 
-        [SerializeField] float attackRange = 1;
-        [SerializeField] float attackTime = 0;
-
-        float Timer;
         float setSpeed = 0;
 
         protected override void Start()
@@ -25,11 +22,13 @@ namespace Failteroids
 
             if (Target == null)
                 return;
+            
+            Weapon.UpdateCooldown();
 
-            if (Vector2.Distance(transform.position, Target.position) < attackRange)
+            if (Vector2.Distance(transform.position, Target.position) < Weapon.MeleeRadius)
             {
                 Speed = 0;
-                Attack(attackTime);
+                Attack();
             }
             else
             {
@@ -42,24 +41,10 @@ namespace Failteroids
             transform.Translate(direction);
         }
 
-        public override void Attack(float interval)
+        public void Attack()
         {
-            if (Timer <= interval)
-            {
-                Timer += Time.deltaTime;
-            }
-            else
-            {
-                Timer = 0;
-                Target.GetComponent<IDamageable>().GetDamaged(weapon.Damage);
-            }
-        }
-
-        public void SetMeleeEnemy(float attackRange, float attackTime)
-        {
-            SetEnemyType(EnemyType.Melee);
-            this.attackRange = attackRange;
-            this.attackTime = attackTime;
+            if (Weapon.Attack(this, Target))
+                SoundSystem.Play();
         }
     }
 }

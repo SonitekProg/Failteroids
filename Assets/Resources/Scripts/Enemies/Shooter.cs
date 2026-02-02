@@ -4,13 +4,10 @@ namespace Failteroids
 {
     public class Shooter : Enemy
     {
-        public float ShootRange { get; private set; }
+        [SerializeField] RangedWeapon Weapon;
+        [SerializeField] float ShootRange = 4f;
+        [SerializeField] float orbitalSpeed = 2f;
 
-        [SerializeField] float attackTime = 1;
-        [SerializeField] Bullet BulletPrefab;
-
-        float orbitalSpeed;
-        float Timer;
         float setSpeed = 0;
 
         LineRenderer lr;
@@ -27,6 +24,7 @@ namespace Failteroids
             lr = GetComponent<LineRenderer>();
             lr.startColor = red;
             lr.endColor = red;
+            Weapon = Instantiate(Weapon);
         }
 
         protected override void Update()
@@ -36,12 +34,14 @@ namespace Failteroids
             if (Target == null)
                 return;
 
+            Weapon.UpdateCooldown();
+
             if (Distance < ShootRange)
             {
                 Speed = 0.0f;
                 lr.SetPosition(0, transform.position);
                 lr.SetPosition(1, Target.position);
-                Attack(attackTime);
+                Attack();
             }
             else
             {
@@ -67,33 +67,10 @@ namespace Failteroids
             }
         }
 
-        public override void Attack(float interval)
+        public void Attack()
         {
-            if (Timer <= interval)
-            {
-                Timer += Time.deltaTime;
-            }
-            else
-            {
-                Timer = 0;
-                weapon.Shoot(BulletPrefab, this, "Player", Vector2.right);
-            }
-        }
-
-        protected override void Rotate(Vector2 direction)
-        {
-            direction.x -= transform.position.x;
-            direction.y -= transform.position.y;
-
-            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Euler(0, 0, angle);
-        }
-
-        public void SetShooterEnemy(float orbitalRange, float attackInterval, float orbitalSpeed = 2.0f)
-        {
-            ShootRange = orbitalRange;
-            attackTime = attackInterval;
-            this.orbitalSpeed = orbitalSpeed;
+            if (Weapon.Shoot(this, "Player", Vector2.right))
+                SoundSystem.Play();
         }
     }
 }

@@ -135,6 +135,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   AvailableDuration: 10
   WeaponDuration: 5
+  Mode: 0
+  weapon: {fileID: 11400000, guid: e69212266b35f9541a47d72259d9b354, type: 2}
 --- !u!61 &-5234395176608359322
 BoxCollider2D:
   m_ObjectHideFlags: 0

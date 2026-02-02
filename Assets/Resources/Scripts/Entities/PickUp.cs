@@ -15,6 +15,7 @@ namespace Failteroids
         void Update()
         {
             Timer += Time.deltaTime;
+
             if (Timer > AvailableDuration)
                 Destroy(gameObject);
         }

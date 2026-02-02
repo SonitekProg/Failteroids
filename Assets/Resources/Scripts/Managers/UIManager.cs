@@ -1,14 +1,16 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections.Generic;
 
 namespace Failteroids
 {
     public class UIManager : MonoBehaviour
     {
-        [SerializeField] private TMP_Text txtHealth, txtScore, txtTimer, txtHighScore, txtNukes;
+        [SerializeField] TMP_Text txtHealth, txtScore, txtTimer, txtHighScore, txtNukes;
         [SerializeField] Image PowerUpTimer;
-        [SerializeField] private GameObject startMenu, endMenu, GameUI;
+        [SerializeField] GameObject startMenu, endMenu, GameUI;
+        [SerializeField] GameObject[] PowerUpIcons;
 
         Player player;
         ScoreManager score;
@@ -16,8 +18,8 @@ namespace Failteroids
 
         private void Start()
         {
-            score = GameManager.getInstance()?.scoreManager;
-            nuke = GameManager.getInstance()?.nukeManager;
+            score = GameManager.getInstance().scoreManager;
+            nuke = GameManager.getInstance().nukeManager;
             GameManager.getInstance().OnGameStart += GameStarted;
         }
 
@@ -28,7 +30,7 @@ namespace Failteroids
 
         public void GameStarted()
         {
-            player = GameManager.getInstance()?.player;
+            player = GameManager.getInstance().player;
             player.health.OnHealthUpdate += UpdateHealth;
             score.OnScoreUpdate += UpdateScore;
             nuke.OnNukeUpdate += UpdateNukes;
@@ -44,12 +46,12 @@ namespace Failteroids
 
         public void UpdateScore(int value)
         {
-            txtScore.text = $"Score: {value.ToString()}";
+            txtScore.text = $"Score: {value}";
         }
 
         public void UpdateHealth(int value)
         {
-            txtHealth.text = $"Health: {value.ToString()}";
+            txtHealth.text = $"Health: {value}";
         }
 
         public void UpdateHighScore()
@@ -62,18 +64,22 @@ namespace Failteroids
             txtNukes.text = $"Nuke Count: {NukeText}";
         }
 
-        public void UpdatePowerUp(float currentTime, float maxTime)
+        public void UpdatePowerUp(float currentTime, float maxTime, PowerUpMode mode)
         {
             if (currentTime >= maxTime)
             {
                 PowerUpTimer.fillAmount = 0;
+                PowerUpIcons[(int)mode].SetActive(false);
                 PowerUpTimer.gameObject.SetActive(false);
             }
             else
             {
                 PowerUpTimer.gameObject.SetActive(true);
+                PowerUpIcons[(int)mode].SetActive(true);
                 PowerUpTimer.fillAmount = (maxTime - currentTime) / maxTime;
             }
         }
     }
+
+    public enum PowerUpMode { Rapid, Shotgun };
 }

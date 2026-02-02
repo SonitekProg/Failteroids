@@ -4,13 +4,10 @@ namespace Failteroids
 {
     public class MachineGun : Enemy
     {
-        public float ShootRange { get; private set; }
-
+        [SerializeField] RangedWeapon Weapon;
+        [SerializeField] float ShootRange;
         [SerializeField] float attackSpeed;
-        [SerializeField] float attackSpread; // AttackSpread in Degrees
-        [SerializeField] Bullet BulletPrefab;
 
-        float Timer;
         float setSpeed = 0;
 
         protected override void Start()
@@ -18,6 +15,7 @@ namespace Failteroids
             base.Start();
             health = new(1, 0, 1);
             setSpeed = Speed;
+            Weapon = Instantiate(Weapon);
         }
 
         protected override void Update()
@@ -27,38 +25,23 @@ namespace Failteroids
             if (Target == null)
                 return;
 
+            Weapon.UpdateCooldown();
+
             if (Distance < ShootRange)
             {
                 Speed = 0.0f;
+                Attack();
             }
             else
             {
                 Speed = setSpeed;
             }
-
-            Attack(attackSpeed);
         }
 
-        public override void Attack(float speed)
+        public void Attack()
         {
-            if (Timer <= 1 / attackSpeed)
-            {
-                Timer += Time.deltaTime;
-            }
-            else
-            {
-                Timer = 0;
-                Vector2 shootDirection = Vector2.right;
-                float angle = Random.Range((-1.0f * attackSpread), attackSpread);
-                
-                weapon.Shoot(BulletPrefab, this, "Player", shootDirection, angle);
-            }
-        }
-
-        public void SetMachineGunEnemy(float attackSpeed, float shootRange)
-        {
-            this.attackSpeed = attackSpeed;
-            this.ShootRange = shootRange;
+            if (Weapon.Shoot(this, "Player", Vector2.right))
+                SoundSystem.Play();
         }
     }
 }

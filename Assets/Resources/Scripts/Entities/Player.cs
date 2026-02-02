@@ -7,14 +7,11 @@ namespace Failteroids
     public class Player : PlayableObject, IDamageable
     {
         [SerializeField] float speed;
-        [SerializeField] int weaponDamage = 1;
-        [SerializeField] int bulletSpeed = 10;
-        [SerializeField] private Bullet bulletPrefab;
-        [SerializeField] float AttackDelay = 0f;
+        [SerializeField] Weapon weapon;
+        [SerializeField] TemporaryWeapon tempWeapon;
+        [SerializeField] AudioClip[] Sounds;
 
         public Action OnDeath;
-        private float attackTimer = 0f;
-        private TemporaryWeapon tempWeapon;
 
         Camera cam;
         Rigidbody2D rb;
@@ -23,10 +20,16 @@ namespace Failteroids
         {
             get
             {
-                if (tempWeapon != null)
-                    return tempWeapon.weapon.isAutofire;
+                Weapon currentWeapon = weapon;
+                if (tempWeapon)
+                    currentWeapon = tempWeapon.weapon;
+                
+                if (currentWeapon is RangedWeapon Gun)
+                {
+                    return Gun.RapidFire;
+                }
                 else
-                    return weapon.isAutofire;
+                    return false;
             }
         }
 
@@ -38,13 +41,16 @@ namespace Failteroids
         private void Start()
         {
             rb = GetComponent<Rigidbody2D>();
-            weapon = new Weapon("Player Weapon", weaponDamage, bulletSpeed);
+            SoundSystem = GetComponent<AudioSource>();
+            weapon = Instantiate(weapon);
             cam = Camera.main;
         }
 
         void Update()
         {
-            attackTimer += Time.deltaTime;
+            weapon.UpdateCooldown();
+            if (tempWeapon)
+                tempWeapon.weapon.UpdateCooldown();
         }
 
         public override void Move(Vector2 direction, Vector2 target)
@@ -63,17 +69,16 @@ namespace Failteroids
 
         public override void Shoot()
         {
-            if (attackTimer > AttackDelay)
+            Weapon currentWeapon = weapon;
+            if (tempWeapon)
+                currentWeapon = tempWeapon.weapon;
+
+            if (currentWeapon is RangedWeapon Gun)
             {
-                if (tempWeapon != null)
+                if (Gun.Shoot(this, "Damageable", Vector2.up))
                 {
-                    attackTimer = 0f;
-                    tempWeapon.weapon.Shoot(bulletPrefab, this, "Damageable", Vector2.up);
-                }
-                else
-                {
-                    attackTimer = 0f;
-                    weapon.Shoot(bulletPrefab, this, "Damageable", Vector2.up);
+                    SoundSystem.clip = Sounds[0];
+                    SoundSystem.Play();
                 }
             }
         }
@@ -81,13 +86,24 @@ namespace Failteroids
         public override void Die()
         {
             Debug.Log("Womp womp, player ded.");
+            AudioSource.PlayClipAtPoint(Sounds[2], transform.position);
             OnDeath.Invoke();
             Destroy(gameObject);
         }
 
-        public override void Attack(float interval)
+        public override void Attack(Transform Target)
         {
-            // Do literally NOTHING.
+            Weapon currentWeapon = weapon;
+            if (tempWeapon)
+                currentWeapon = tempWeapon.weapon;
+            if (currentWeapon is MeleeWeapon Hit)
+            {
+                if(Hit.Attack(this, Target))
+                {
+                    SoundSystem.clip = Sounds[1];
+                    SoundSystem.Play();
+                }
+            }
         }
 
         public override void GetDamaged(int damage)
@@ -100,7 +116,7 @@ namespace Failteroids
                 Die();
         }
 
-        public void GetTemporaryWeapon(Weapon temporaryWeapon, float duration)
+        public void GetTemporaryWeapon(Weapon temporaryWeapon, float duration, PowerUpMode mode)
         {
             if (tempWeapon != null)
             {
@@ -111,7 +127,7 @@ namespace Failteroids
             {
                 Debug.Log("Buff was added.");
                 tempWeapon = gameObject.AddComponent<TemporaryWeapon>();
-                tempWeapon.Initialize(temporaryWeapon, duration);
+                tempWeapon.Initialize(temporaryWeapon, duration, mode);
             }
         }
     }

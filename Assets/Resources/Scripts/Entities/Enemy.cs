@@ -2,23 +2,10 @@ using UnityEngine;
 
 namespace Failteroids
 {
-    public class Enemy : PlayableObject
+    public abstract class Enemy : PlayableObject
     {
         [SerializeField] protected float Speed = 2;
         protected Transform Target;
-
-        private EnemyType enemyType;
-        private EnemyType Type
-        {
-            get
-            {
-                return enemyType;
-            }
-            set
-            {
-                enemyType = value;
-            }
-        }
 
         protected float Distance { get { return Vector2.Distance(transform.position, Target.position); } }
 
@@ -26,6 +13,7 @@ namespace Failteroids
         {
             if (GameManager.getInstance().player)
                 Target = GameManager.getInstance().player.transform;
+            SoundSystem = GetComponent<AudioSource>();
         }
 
         protected virtual void Update()
@@ -63,25 +51,20 @@ namespace Failteroids
             transform.Translate(speed * Time.deltaTime * Vector2.right);
         }
 
-        public override void Attack(float interval)
+        public override void Attack(Transform target)
         {
-            Debug.Log("Enemy Attacking!");
+            
         }
 
         public override void Shoot()
         {
-            Debug.Log($"Shoot bullet towards at the speed of {Speed}.");
+
         }
 
         public override void Die()
         {
             GameManager.getInstance().NotifyDeath(this);
             Destroy(gameObject);
-        }
-
-        public void SetEnemyType(EnemyType enemyType)
-        {
-            this.enemyType = enemyType;
         }
 
         public override void GetDamaged(int damage)

@@ -5,6 +5,7 @@ namespace Failteroids
     public class WeaponPickUp : PickUp, IPickupable
     {
         [SerializeField] protected int WeaponDuration = 5;
+        [SerializeField] protected PowerUpMode Mode;
         public Weapon weapon;
 
         public override void OnPicked()

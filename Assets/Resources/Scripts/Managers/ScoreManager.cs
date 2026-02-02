@@ -6,17 +6,24 @@ namespace Failteroids
 {
     public class ScoreManager : MonoBehaviour
     {
-        private float Timer = 0f, TenSecondsCheck = 0f;
-        public int Score { get; private set; }
+        private float Timer = 0f;
+        public int Score { 
+            get 
+            {
+                return TimerScore + EnemyScore;
+
+            } 
+        }
+
+        private int TimerScore;
+        private int EnemyScore;
         public int HighScore { get; private set; }
 
         public Action<int> OnScoreUpdate;
         public UnityEvent OnHighScoreUpdated;
+        public UnityEvent<int> OnHeatUpdate;
 
-        private int CurrentScore
-        {
-            get { return Score + (int)(Timer / 10); }
-        }
+        int Heat;
 
         public string TimeText
         {
@@ -29,6 +36,8 @@ namespace Failteroids
 
         private void Start()
         {
+            OnScoreUpdate += UpdateHighScore;
+            OnScoreUpdate += UpdateHeat;
             HighScore = PlayerPrefs.GetInt("HighScore");
             OnHighScoreUpdated?.Invoke();
             GameManager.getInstance().OnGameStart += OnGameStart;
@@ -41,30 +50,47 @@ namespace Failteroids
 
         private void OnGameStart()
         {
-            Score = 0;
+            EnemyScore = 0;
             Timer = 0;
+            TimerScore = 0;
             OnScoreUpdate.Invoke(0);
         }
 
         void Update()
         {
+            IncrementTime();
+        }
+
+        void IncrementTime()
+        {
             if (GameManager.getInstance().isPlaying)
             {
                 Timer += Time.deltaTime;
-                TenSecondsCheck += Time.deltaTime;
-
-                if (TenSecondsCheck > 10)
-                { 
-                    OnScoreUpdate?.Invoke(CurrentScore);
-                    TenSecondsCheck = 0f;
+                if (TimerScore < (int)(Timer / 10))
+                {
+                    TimerScore++;
+                    OnScoreUpdate?.Invoke(Score);
                 }
             }
         }
 
         public void IncrementScore(int points)
         {
-            Score += points;
-            OnScoreUpdate?.Invoke(CurrentScore);
+            EnemyScore += points;
+            OnScoreUpdate?.Invoke(Score);
+        }
+
+        void UpdateHeat(int dummy)
+        {
+            if (Heat < (int)(Score / 100))
+            {
+                Heat++;
+                OnHeatUpdate.Invoke(Heat);
+            }
+        }
+
+        void UpdateHighScore(int dummy)
+        {
             if (Score > HighScore)
             {
                 HighScore = Score;

@@ -4,11 +4,12 @@ namespace Failteroids
 {
     public class Exploder : Enemy
     {
-        public float TimeToDetonate { get; private set; }
-        public float BlastRadius { get; private set; }
+        [SerializeField] MeleeWeapon Weapon;
+        [SerializeField] AudioClip Fuse;
+        [SerializeField] AudioClip Explosion;
+        [field: SerializeField] public float TimeToDetonate { get; private set; }
 
         float Timer { get; set; }
-        float setSpeed = 0;
         bool isAttacking = false;
         bool explode = false;
 
@@ -16,7 +17,6 @@ namespace Failteroids
         {
             base.Start();
             health = new(1, 0, 1);
-            setSpeed = Speed;
         }
 
         protected override void Update()
@@ -26,22 +26,30 @@ namespace Failteroids
             if (Target == null)
                 return;
 
+            Weapon.UpdateCooldown();
+
             if (isAttacking)
             {
-                Attack(TimeToDetonate);
+                Attack(Target);
             }
         }
 
         protected void OnTriggerEnter2D(Collider2D other)
         {
-            if (other.CompareTag("Player"))
+            if (other.CompareTag("Player") && !isAttacking)
             {
+                SoundSystem.clip = Fuse;
+                SoundSystem.Play();
                 isAttacking = true;
                 Speed = 0;
             }
+            if (other.CompareTag("Bullet"))
+            {
+                Die();
+            }
         }
 
-        public override void Attack(float interval)
+        public override void Attack(Transform dummy)
         {
             if (Timer < TimeToDetonate)
             {
@@ -49,12 +57,9 @@ namespace Failteroids
             }
             else
             {
-                if (Vector2.Distance(Target.transform.position, transform.position) <= BlastRadius)
-                {
-                    Target.GetComponent<IDamageable>().GetDamaged(weapon.Damage);
-                }
-
+                Weapon.Attack(this, Target);
                 explode = true;
+                AudioSource.PlayClipAtPoint(Explosion, transform.position);
                 Die();
             }
         }
@@ -65,15 +70,8 @@ namespace Failteroids
             {
                 GameManager.getInstance().NotifyDeath(this);
             }
-
+            
             Destroy(gameObject);
-        }
-
-        public void SetExploderEnemy(float fuse, float radius)
-        {
-            SetEnemyType(EnemyType.Exploder);
-            TimeToDetonate = fuse;
-            BlastRadius = radius;
         }
     }
 }

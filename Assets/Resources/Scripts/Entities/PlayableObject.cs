@@ -5,8 +5,8 @@ namespace Failteroids
     public abstract class PlayableObject : MonoBehaviour, IDamageable
     {
         public Health health;
-        public Weapon weapon;
         [SerializeField] int Score = 1;
+        protected AudioSource SoundSystem;
 
         public string Nickname { get; protected set; }
 
@@ -26,7 +26,7 @@ namespace Failteroids
 
         }
 
-        public abstract void Attack(float interval);
+        public abstract void Attack(Transform Target);
 
         public abstract void GetDamaged(int damage);
 

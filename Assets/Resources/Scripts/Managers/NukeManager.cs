@@ -7,6 +7,7 @@ namespace Failteroids
     public class NukeManager : MonoBehaviour
     {
         [SerializeField] int MaxNukes;
+        [SerializeField] int StartNukes;
 
         int NukeCount;
 
@@ -30,6 +31,11 @@ namespace Failteroids
             NukeCount = Mathf.Min(quantity, MaxNukes);
 
             OnNukeUpdate.Invoke(NukeText);
+        }
+
+        public void SetStartingNukes()
+        {
+            SetNukes(StartNukes);
         }
 
         public void UseNuke(bool free)
@@ -63,6 +69,14 @@ namespace Failteroids
             foreach (PickUp pickup in tempPickUpList)
             {
                 Destroy(pickup.gameObject);
+            }
+
+            List<Bullet> tempBulletList = new();
+            tempBulletList.AddRange(GameObject.FindObjectsByType<Bullet>(FindObjectsSortMode.None));
+
+            foreach (Bullet bullet in tempBulletList)
+            {
+                Destroy(bullet.gameObject);
             }
         }
     }
